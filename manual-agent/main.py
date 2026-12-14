@@ -3,7 +3,7 @@ import json
 import time
 from pathlib import Path
 
-from agent.loop import run_agent
+from agent.loop import MAX_STEPS, run_agent
 from agent.reasoning import MODEL
 from baseline import one_shot_answer
 
@@ -29,6 +29,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Мінімальний AI-агент (ЛР 1)")
     parser.add_argument("goal", help="мета агента в лапках")
     parser.add_argument("--mode", choices=["agent", "oneshot"], default="agent")
+    parser.add_argument("--max-steps", type=int, default=MAX_STEPS,
+                        help=f"ліміт кроків циклу (за замовчуванням {MAX_STEPS})")
     args = parser.parse_args()
 
     started = time.perf_counter()
@@ -38,7 +40,7 @@ def main() -> None:
               f"time: {time.perf_counter() - started:.2f} s")
         return
 
-    state = run_agent(args.goal)
+    state = run_agent(args.goal, max_steps=args.max_steps)
     print("\nFINAL ANSWER:\n" + (state.final_answer or ""))
     print(f"\n[agent] steps: {state.step}, LLM calls: {state.llm_calls}, "
           f"actions: {state.actions}, "
