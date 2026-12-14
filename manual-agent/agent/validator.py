@@ -5,6 +5,7 @@ from .errors import DecisionError
 # Білий список дій і обов'язкових аргументів (action space)
 ALLOWED_ACTIONS: dict[str, set[str]] = {
     "lookup_http_status": {"code"},
+    "list_status_class": {"status_class"},
     "finish": {"answer"},
 }
 

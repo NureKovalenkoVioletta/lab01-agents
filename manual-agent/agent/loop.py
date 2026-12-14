@@ -3,30 +3,52 @@
 import time
 from collections.abc import Callable
 
-from .environment import lookup_http_status
+from .environment import list_status_class, lookup_http_status
 from .errors import DecisionError
 from .reasoning import get_decision
 from .state import AgentState
 from .validator import validate_decision
 
-# 6 = до 3 пошуків (запит типу C) + finish + 2 спроби виправити відхилене рішення
+# Три різні обмеження (п.18):
+# MAX_STEPS     - скільки ітерацій циклу; захищає від зациклення.
+#                 6 = до 3 пошуків (запит типу C) + finish + 2 спроби виправити
+#                 відхилене рішення.
+# MAX_ACTIONS   - скільки дій над середовищем (finish і відхилені рішення
+#                 не рахуються); обмежує вплив агента на зовнішній світ.
+#                 4 = 3 пошуки + 1 запас (наприклад, list_status_class).
+# MAX_LLM_CALLS - скільки звернень до моделі; обмежує вартість і квоту API.
+#                 Зараз один крок = один виклик LLM, тому числа збігаються з
+#                 MAX_STEPS; ліміт стане окремим, щойно на кроці з'являться
+#                 повторні запити (ретраї, самоперевірка).
 MAX_STEPS = 6
+MAX_ACTIONS = 4
+MAX_LLM_CALLS = 6
+
+# Дії, що звертаються до середовища (на них діє MAX_ACTIONS)
+TOOLS: dict[str, Callable[[dict], str]] = {
+    "lookup_http_status": lambda args: lookup_http_status(args["code"]),
+    "list_status_class": lambda args: list_status_class(args["status_class"]),
+}
 
 # Функцію рішень передають параметром: у тестах її замінює сценарій без LLM
 DecideFn = Callable[[str, list[str], int, int], dict]
 
 
-def execute_action(decision: dict, state: AgentState) -> str | None:
+def execute_action(decision: dict, state: AgentState, max_actions: int) -> str | None:
     """Dispatcher: перетворює перевірене рішення на виклик Python-функції."""
     action = decision["action"]
     args = decision["arguments"]
-    if action == "lookup_http_status":
-        return lookup_http_status(args["code"])
     if action == "finish":
         state.final_answer = args["answer"]
         state.finished = True
         state.stop_reason = "finish"
         return None
+    if action in TOOLS:
+        if state.actions >= max_actions:
+            return (f"LIMIT: action budget ({max_actions}) is exhausted; "
+                    "call finish with the facts you already have.")
+        state.actions += 1
+        return TOOLS[action](args)
     raise DecisionError(f"no handler for action {action!r}")
 
 
@@ -39,18 +61,26 @@ def print_step(record: dict) -> None:
         print(f"  OBSERVATION: {record['observation']}")
 
 
+def stop(state: AgentState, reason: str, limit: int) -> None:
+    state.finished = True
+    state.stop_reason = reason
+    state.final_answer = (
+        f"Агент зупинився: вичерпано ліміт {reason} ({limit}) "
+        "без фінальної відповіді."
+    )
+
+
 def run_agent(goal: str, decide: DecideFn = get_decision,
-              max_steps: int = MAX_STEPS) -> AgentState:
+              max_steps: int = MAX_STEPS, max_actions: int = MAX_ACTIONS,
+              max_llm_calls: int = MAX_LLM_CALLS) -> AgentState:
     state = AgentState(goal=goal)
     while not state.finished:
-        # EVALUATE (бюджет): ліміт перевіряють до нового виклику LLM
+        # EVALUATE (бюджет): ліміти перевіряють до нового виклику LLM
         if state.step >= max_steps:
-            state.finished = True
-            state.stop_reason = "max_steps"
-            state.final_answer = (
-                f"Агент зупинився: вичерпано ліміт кроків ({max_steps}) "
-                "без фінальної відповіді."
-            )
+            stop(state, "max_steps", max_steps)
+            break
+        if state.llm_calls >= max_llm_calls:
+            stop(state, "max_llm_calls", max_llm_calls)
             break
 
         state.step += 1
@@ -61,7 +91,7 @@ def run_agent(goal: str, decide: DecideFn = get_decision,
             state.llm_calls += 1                                    # OBSERVE + REASON
             decision = decide(state.goal, state.observations, state.step, max_steps)
             validate_decision(decision)                             # VALIDATE
-            observation = execute_action(decision, state)           # ACT
+            observation = execute_action(decision, state, max_actions)  # ACT
             record.update(action=decision["action"],
                           arguments=decision["arguments"],
                           decision_summary=decision.get("decision_summary", ""))

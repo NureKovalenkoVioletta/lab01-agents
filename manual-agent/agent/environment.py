@@ -95,6 +95,41 @@ def lookup_http_status(code: str) -> str:
     return f"{key}: {HTTP_STATUSES[key]}"
 
 
+STATUS_CLASSES: dict[str, str] = {
+    "1": "1xx (інформаційні)",
+    "2": "2xx (успіх)",
+    "3": "3xx (перенаправлення)",
+    "4": "4xx (помилка клієнта)",
+    "5": "5xx (помилка сервера)",
+}
+
+
+def list_status_class(status_class: str) -> str:
+    """Return the HTTP status codes of one class that the reference knows.
+
+    Use it when the user asks which codes belong to a class (for example
+    "4xx" or "client errors") or which codes are available in the reference.
+    It returns only code numbers and names; for the meaning of a specific
+    code call lookup_http_status.
+
+    Args:
+        status_class: class of HTTP status codes, for example "4xx" or "2xx".
+
+    Returns:
+        "<class>: <code> <name>; ..." or a line starting with NOT_FOUND.
+    """
+    text = str(status_class).strip().lower().replace(" ", "")
+    match = re.fullmatch(r"([1-5])(xx|\d\d)?", text)
+    if not match:
+        return f"{NOT_FOUND}: unknown status class '{status_class}'."
+    digit = match.group(1)
+    codes = sorted(code for code in HTTP_STATUSES if code.startswith(digit))
+    if not codes:
+        return f"{NOT_FOUND}: no verified codes of class {digit}xx in the reference."
+    names = "; ".join(HTTP_STATUSES[code].split(" (")[0] for code in codes)
+    return f"{STATUS_CLASSES[digit]}: {names}."
+
+
 def list_http_statuses() -> str:
     """Return all HTTP status codes known to the environment."""
     return ", ".join(sorted(HTTP_STATUSES))

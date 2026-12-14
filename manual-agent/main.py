@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 from agent.loop import run_agent
+from agent.reasoning import MODEL
 from baseline import one_shot_answer
 
 
@@ -12,9 +13,11 @@ def save_trace(state) -> Path:
     path = Path("traces") / f"trace_{time.strftime('%Y%m%d_%H%M%S')}.json"
     payload = {
         "goal": state.goal,
+        "model": MODEL,
         "stop_reason": state.stop_reason,
         "steps": state.step,
         "llm_calls": state.llm_calls,
+        "actions": state.actions,
         "final_answer": state.final_answer,
         "trace": state.trace,
     }
@@ -31,12 +34,14 @@ def main() -> None:
     started = time.perf_counter()
     if args.mode == "oneshot":
         print(one_shot_answer(args.goal))
-        print(f"\n[one-shot] LLM calls: 1, time: {time.perf_counter() - started:.2f} s")
+        print(f"\n[one-shot] model: {MODEL}, LLM calls: 1, actions: 0, "
+              f"time: {time.perf_counter() - started:.2f} s")
         return
 
     state = run_agent(args.goal)
     print("\nFINAL ANSWER:\n" + (state.final_answer or ""))
     print(f"\n[agent] steps: {state.step}, LLM calls: {state.llm_calls}, "
+          f"actions: {state.actions}, "
           f"stop: {state.stop_reason}, time: {time.perf_counter() - started:.2f} s")
     print(f"trace saved: {save_trace(state)}")
 

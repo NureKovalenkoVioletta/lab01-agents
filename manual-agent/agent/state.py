@@ -11,6 +11,7 @@ class AgentState:
     trace: list[dict[str, Any]] = field(default_factory=list)
     step: int = 0
     llm_calls: int = 0
+    actions: int = 0  # виконані дії над середовищем (без finish і відхилених)
     finished: bool = False
     final_answer: str | None = None
     stop_reason: str | None = None

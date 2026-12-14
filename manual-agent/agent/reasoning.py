@@ -11,7 +11,7 @@ from .errors import DecisionError
 
 load_dotenv()
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.7-flash")
 
 AGENT_INSTRUCTION = """
 You are the decision component of a small educational AI agent
@@ -22,13 +22,17 @@ Available actions:
 1. lookup_http_status
    Use it when verified information about one HTTP status code is needed.
    Arguments: {"code": string}  three-digit code, e.g. "200", "404", "503"
-2. finish
+2. list_status_class
+   Use it when the goal asks which codes belong to a class (e.g. "4xx")
+   or which codes are available in the reference.
+   Arguments: {"status_class": string}  e.g. "4xx", "2xx"
+3. finish
    Use it when the verified observations are enough to reach the goal,
    or when the environment reported that the information does not exist.
    Arguments: {"answer": string}  final answer in Ukrainian
 
 Return valid JSON only:
-{"action": "lookup_http_status | finish",
+{"action": "lookup_http_status | list_status_class | finish",
  "arguments": {...},
  "decision_summary": "one short sentence: why this action"}
 
@@ -37,6 +41,7 @@ Rules:
 - If an observation starts with NOT_FOUND, say the information is missing; do not invent it.
 - If an observation starts with ERROR, fix your previous decision.
 - Do not repeat a lookup that is already present in the observations.
+- If an observation starts with LIMIT, call finish with the facts you already have.
 - One lookup_http_status call checks exactly one code.
 - decision_summary is one sentence; do not reveal hidden chain-of-thought.
 """
@@ -59,7 +64,7 @@ def build_observation(goal: str, observations: list[str], step: int, max_steps: 
         f"GOAL:\n{goal}\n\n"
         f"CURRENT STEP: {step} of {max_steps}\n\n"
         f"VERIFIED OBSERVATIONS:\n{known}\n\n"
-        "AVAILABLE ACTIONS: lookup_http_status, finish\n"
+        "AVAILABLE ACTIONS: lookup_http_status, list_status_class, finish\n"
         "Choose the next action."
     )
 
