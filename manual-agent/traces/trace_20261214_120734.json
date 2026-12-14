@@ -1,0 +1,66 @@
+{
+  "goal": "Що означає код стану 404?",
+  "model": "gemini-3.5-flash-lite",
+  "stop_reason": "max_steps",
+  "steps": 4,
+  "llm_calls": 4,
+  "actions": 1,
+  "final_answer": "Агент зупинився: вичерпано ліміт max_steps (4) без фінальної відповіді.",
+  "trace": [
+    {
+      "step": 1,
+      "action": "lookup_http_status",
+      "arguments": {
+        "code": "404"
+      },
+      "decision_summary": "Потрібно перевірити інформацію про код стану 404 за допомогою інструменту lookup_http_status.",
+      "observation": "404: 404 Not Found (4xx, помилка клієнта): сервер не знайшов поточного подання цільового ресурсу або не бажає розкривати, що воно існує. Якщо відсутність ресурсу постійна, краще використати 410 Gone.",
+      "seconds": 0.8
+    },
+    {
+      "step": 2,
+      "action": "rejected",
+      "arguments": null,
+      "decision_summary": "",
+      "rejected": {
+        "action": "finish",
+        "arguments": {
+          "answer": "Код стану 404 (Not Found, помилка клієнта) означає, що сервер не знайшов поточного подання цільового ресурсу або не бажає розкривати, що воно існує."
+        },
+        "decision_summary": "Отримано всю необхідну інформацію про код 404 для формування остаточної відповіді."
+      },
+      "observation": "ERROR: unknown action: 'finish'",
+      "seconds": 0.74
+    },
+    {
+      "step": 3,
+      "action": "rejected",
+      "arguments": null,
+      "decision_summary": "",
+      "rejected": {
+        "action": "finish",
+        "arguments": {
+          "answer": "Код стану 404 (Not Found) означає, що сервер не знайшов поточного подання цільового ресурсу або не бажає розкривати, що воно існує."
+        },
+        "decision_summary": "У мене є достатньо верифікованої інформації про статус 404 для формування остаточної відповіді."
+      },
+      "observation": "ERROR: unknown action: 'finish'",
+      "seconds": 0.62
+    },
+    {
+      "step": 4,
+      "action": "rejected",
+      "arguments": null,
+      "decision_summary": "",
+      "rejected": {
+        "action": "finish",
+        "arguments": {
+          "answer": "Код стану 404 (Not Found, помилка клієнта) означає, що сервер не знайшов поточного подання цільового ресурсу або не бажає розкривати, що воно існує."
+        },
+        "decision_summary": "Маємо всю необхідну верифіковану інформацію для відповіді на запитання."
+      },
+      "observation": "ERROR: unknown action: 'finish'",
+      "seconds": 0.61
+    }
+  ]
+}

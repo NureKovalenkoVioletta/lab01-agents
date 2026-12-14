@@ -5,9 +5,11 @@ from google.genai import types
 
 from .environment import list_status_class, lookup_http_status
 
-# У МВ - gemini-3.8-flash; 14.12.2026 вона тривало повертала 503 UNAVAILABLE,
-# тому для всіх трьох систем експерименту використано gemini-3.7-flash.
-MODEL = "gemini-3.7-flash"
+# У МВ - gemini-3.8-flash. 14.12.2026 вона тривало повертала 503 UNAVAILABLE;
+# запасна gemini-3.7-flash рахується в ту саму денну квоту (20 запитів), яку
+# вичерпали налагодженням. Тому експеримент для всіх трьох систем виконано на
+# gemini-3.5-flash-lite (безкоштовний рівень: 15 запитів/хв, 500 на добу).
+MODEL = "gemini-3.5-flash-lite"
 
 INSTRUCTION = """
 ROLE: навчальний агент-довідник з кодів стану HTTP для студентів-програмістів,

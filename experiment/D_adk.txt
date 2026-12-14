@@ -1,0 +1,8 @@
+QUERY D: Опиши код стану 429
+
+TOOL CALLS: lookup_http_status({'code': '429'})
+
+FINAL ANSWER:
+Перевірених даних про код 429 немає в доступному довіднику (RFC 9110).
+
+[adk] model: gemini-3.5-flash-lite, LLM calls: 2, actions: 1, time: 1.95 s

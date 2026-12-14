@@ -25,6 +25,8 @@
 | `adk-agent/` | Той самий агент на Google ADK (шаблон `agents-cli create --prototype`) |
 | `adk-agent/app/agent.py` | Інструкція агента та реєстрація інструментів |
 | `adk-agent/app/environment.py` | Копія середовища з `manual-agent` |
+| `adk-agent/experiment_adk.py` | Прогін запитів експерименту через ADK Runner |
+| `experiment/` | Сирі відповіді трьох систем і таблиця результатів |
 
 ## Запуск
 
@@ -40,6 +42,7 @@ uv sync
 uv run python main.py "Коли повертати 400, 401 чи 403?"
 uv run python main.py "Коли повертати 400, 401 чи 403?" --mode oneshot
 uv run python main.py "Що таке 404?" --max-steps 4
+uv run python main.py "Які коди класу 2xx є в довіднику і коли повертати 204?"
 uv run pytest -v
 
 # ADK-агент
@@ -49,13 +52,23 @@ agents-cli playground
 agents-cli run "Порівняй 401 і 403"
 agents-cli lint
 uv run --env-file .env pytest tests/unit tests/integration
+uv run --env-file .env python experiment_adk.py
 ```
 
 ## Модель
 
 У МВ використано `gemini-3.8-flash`. 14.12.2026 вона тривало повертала
-`503 UNAVAILABLE`, тому для всіх трьох систем експерименту обрано `gemini-3.7-flash`.
-Деталі наведено у звіті.
+`503 UNAVAILABLE`. Запасна `gemini-3.7-flash` рахується в ту саму денну квоту
+безкоштовного рівня (20 запитів), і цю квоту вичерпано (`429 RESOURCE_EXHAUSTED`).
+Тому експеримент і подальші запуски виконано для всіх трьох систем на
+`gemini-3.5-flash-lite`: 15 запитів на хвилину, 500 на добу.
+
+Модель задано змінною `GEMINI_MODEL` (власний агент) і константою `MODEL`
+у `adk-agent/app/agent.py`.
+
+## Експеримент
+
+Результати й пояснення оцінок наведено в [experiment/RESULTS.md](experiment/RESULTS.md).
 
 ## Ліцензія
 

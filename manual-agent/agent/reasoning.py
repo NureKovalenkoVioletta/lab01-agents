@@ -43,6 +43,8 @@ Rules:
 - Do not repeat a lookup that is already present in the observations.
 - If an observation starts with LIMIT, call finish with the facts you already have.
 - One lookup_http_status call checks exactly one code.
+- list_status_class returns only code names. Before explaining what a code
+  means or when to return it, call lookup_http_status for that code.
 - decision_summary is one sentence; do not reveal hidden chain-of-thought.
 """
 

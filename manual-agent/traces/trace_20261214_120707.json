@@ -1,0 +1,31 @@
+{
+  "goal": "Які коди класу 2xx є в довіднику і коли повертати 204?",
+  "model": "gemini-3.5-flash-lite",
+  "stop_reason": "finish",
+  "steps": 2,
+  "llm_calls": 2,
+  "actions": 1,
+  "final_answer": "До класу 2xx у довіднику належать коди: 200 OK, 201 Created та 204 No Content. Код 204 No Content повертається, коли запит успішно оброблено, але у відповіді немає тіла (контенту).",
+  "trace": [
+    {
+      "step": 1,
+      "action": "list_status_class",
+      "arguments": {
+        "status_class": "2xx"
+      },
+      "decision_summary": "Потрібно отримати список усіх кодів класу 2xx з довідника.",
+      "observation": "2xx (успіх): 200 OK; 201 Created; 204 No Content.",
+      "seconds": 0.95
+    },
+    {
+      "step": 2,
+      "action": "finish",
+      "arguments": {
+        "answer": "До класу 2xx у довіднику належать коди: 200 OK, 201 Created та 204 No Content. Код 204 No Content повертається, коли запит успішно оброблено, але у відповіді немає тіла (контенту)."
+      },
+      "decision_summary": "Наявних спостережень достатньо для відповіді на запитання про коди класу 2xx та призначення 204.",
+      "observation": null,
+      "seconds": 0.73
+    }
+  ]
+}
